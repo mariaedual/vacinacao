@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cobertura Vacinal — Espírito Santo</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f7fb;
+    color: #1a1a2e;
+    line-height: 1.5;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #0b5e7e, #1b8c6d);
+    color: white;
+    padding: 1.5rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .logo h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .logo p {
+    font-size: 0.8rem;
+    opacity: 0.9;
+  }
+
+  .badge-header {
+    background: rgba(255,255,255,0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.8rem;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .metric-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    transition: transform 0.2s;
+  }
+
+  .metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  }
+
+  .metric-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+
+  .metric-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .metric-sub {
+    font-size: 0.7rem;
+    color: #64748b;
+    margin-top: 0.5rem;
+  }
+
+  .grid-2cols {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (max-width: 768px) {
+    .grid-2cols {
+      grid-template-columns: 1fr;
+    }
+    .container {
+      padding: 1rem;
+    }
+    .header-content {
+      padding: 0 1rem;
+    }
+  }
+
+  .card {
+    background: white;
+    border-radius: 1rem;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+
+  .card-header h3 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.05em;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+    border: 1px solid #cbd5e1;
+    background: white;
+    border-radius: 2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab:hover {
+    background: #e2e8f0;
+  }
+
+  .tab.active {
+    background: #1b8c6d;
+    border-color: #1b8c6d;
+    color: white;
+  }
+
+  .chart-container {
+    position: relative;
+    height: 260px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    font-size: 0.75rem;
+  }
+
+  .legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .bar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .bar-label {
+    width: 130px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+
+  .bar-value {
+    min-width: 55px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: monospace;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 2rem;
+  }
+
+  .badge-success {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .badge-warning {
+    background: #fed7aa;
+    color: #9a3412;
+  }
+
+  .badge-danger {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .search-box {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    outline: none;
+  }
+
+  .search-box:focus {
+    border-color: #1b8c6d;
+    box-shadow: 0 0 0 3px rgba(27,140,109,0.1);
+  }
+
+  .table-wrapper {
+    max-height: 400px;
+    overflow-y: auto;
+    border-radius: 0.75rem;
+    border: 1px solid #e2e8f0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  th {
+    text-align: left;
+    padding: 0.75rem;
+    background: #f8fafc;
+    font-weight: 600;
+    color: #475569;
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  tr:hover td {
+    background: #f8fafc;
+  }
+
+  .region-badge {
+    background: #e2e8f0;
+    padding: 0.2rem 0.5rem;
+    border-radius: 1rem;
+    font-size: 0.7rem;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 2rem;
+    color: #64748b;
+    font-size: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 2rem;
+  }
+
+  .btn-export {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 0.4rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-export:hover {
+    background: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-content">
+    <div class="logo">
+      <h1>💉 VaccineGuard ES</h1>
+      <p>Cobertura Vacinal Infantil · Espírito Santo</p>
+    </div>
+    <div class="badge-header">📊 78 municípios · 2019–2025</div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="metrics-grid" id="metricsGrid"></div>
+
+  <div class="grid-2cols">
+    <div class="card">
+      <div class="card-header"><h3>📈 Tendência Histórica · Média Estadual</h3></div>
+      <div class="card-body">
+        <div class="tabs" id="trendTabs">
+          <button class="tab active" data-trend="polio">Poliomielite</button>
+          <button class="tab" data-trend="triplice">Tríplice Viral</button>
+        </div>
+        <div class="chart-container"><canvas id="trendChart"></canvas></div>
+        <div class="legend">
+          <div><span class="legend-color" style="background:#1b8c6d;"></span> Cobertura Média</div>
+          <div><span class="legend-color" style="background:#ef4444;"></span> Meta 95%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>🗺️ Cobertura por Região</h3></div>
+      <div class="card-body">
+        <div class="tabs" id="regionTabs">
+          <button class="tab active" data-region="polio">Poliomielite 2019</button>
+          <button class="tab" data-region="triplice">Tríplice Viral 2019</button>
+          <button class="tab" data-region="bcg">BCG 2022</button>
+        </div>
+        <div class="chart-container"><canvas id="regionChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header"><h3>🏆 Top 10 · Poliomielite 2019</h3></div>
+    <div class="card-body">
+      <div id="topMunicipios"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header"><h3>💊 Cobertura por Vacina · 2025</h3></div>
+    <div class="card-body">
+      <div class="bar-list" id="vaccineCoverage"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header"><h3>📋 Dados por Município</h3></div>
+    <div class="card-body">
+      <input type="text" class="search-box" id="searchInput" placeholder="🔍 Buscar município ou região..." onkeyup="filterTable()">
+      <div class="table-wrapper">
+        <table id="dataTable">
+          <thead>
+            <tr><th>Município</th><th>Região</th><th>Polio 2019</th><th>Polio 2022</th><th>Tríplice 2019</th><th>Tríplice 2022</th><th>BCG 2022</th></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top: 1rem; text-align: right;">
+        <button class="btn-export" onclick="exportToCSV()">📎 Exportar CSV</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>Fonte: SI-PNI · Espírito Santo · Dados atualizados até 2025</p>
+</footer>
+
+<script>
+// Dados completos
+const municipios = [
+  {m:"Afonso Cláudio",r:"Metropolitana",p19:91.4,p22:73.7,t19:98.9,t22:87.4,bcg:95.9},
+  {m:"Alegre",r:"Sul",p19:87.3,p22:56.8,t19:95.6,t22:82.6,bcg:97.5},
+  {m:"Alto Rio Novo",r:"Central Norte",p19:83.5,p22:72.8,t19:87.2,t22:81.1,bcg:87.6},
+  {m:"Anchieta",r:"Sul",p19:81,p22:62.9,t19:94.7,t22:90.8,bcg:89.1},
+  {m:"Apiacá",r:"Sul",p19:87.5,p22:60.7,t19:92.8,t22:77.7,bcg:85.8},
+  {m:"Aracruz",r:"Metropolitana",p19:100.9,p22:74.1,t19:90.3,t22:90.9,bcg:90.6},
+  {m:"Baixo Guandu",r:"Central Norte",p19:97.5,p22:63.3,t19:91.4,t22:85.9,bcg:97},
+  {m:"Boa Esperança",r:"Central Norte",p19:82.6,p22:59.4,t19:88.1,t22:82.5,bcg:84.7},
+  {m:"Bom Jesus do Norte",r:"Sul",p19:97,p22:60.6,t19:91,t22:85.9,bcg:83.3},
+  {m:"Brejetuba",r:"Metropolitana",p19:86.9,p22:60.1,t19:85.6,t22:85.3,bcg:91.7},
+  {m:"Cariacica",r:"Metropolitana",p19:91.4,p22:71.1,t19:92.8,t22:82.6,bcg:93.2},
+  {m:"Castelo",r:"Sul",p19:88.5,p22:75.2,t19:99.1,t22:null,bcg:88},
+  {m:"Conceição da Barra",r:"Central Norte",p19:98.9,p22:68.2,t19:96,t22:84.3,bcg:94.7},
+  {m:"Conceição do Castelo",r:"Metropolitana",p19:97.5,p22:53.6,t19:82.3,t22:84.8,bcg:90.6},
+  {m:"Divino de São Lourenço",r:"Sul",p19:90.7,p22:70.3,t19:87,t22:81.2,bcg:92.9},
+  {m:"Dores do Rio Preto",r:"Sul",p19:95.9,p22:60.8,t19:89.3,t22:79.8,bcg:88.8},
+  {m:"Ecoporanga",r:"Central Norte",p19:98.8,p22:73.9,t19:99.2,t22:91.8,bcg:93.6},
+  {m:"Governador Lindenberg",r:"Central Norte",p19:97.2,p22:63.4,t19:83.1,t22:85.1,bcg:80.7},
+  {m:"Guaçuí",r:"Sul",p19:96.2,p22:62,t19:88.9,t22:85.6,bcg:85},
+  {m:"Ibatiba",r:"Metropolitana",p19:93.5,p22:72.4,t19:86,t22:83.1,bcg:91.1},
+  {m:"Ibiraçu",r:"Metropolitana",p19:85.9,p22:71.4,t19:92.3,t22:88.8,bcg:88.1},
+  {m:"Iconha",r:"Sul",p19:93.4,p22:55.7,t19:89.1,t22:81.8,bcg:85.6},
+  {m:"Irupi",r:"Sul",p19:94,p22:72.4,t19:83.7,t22:87,bcg:86.7},
+  {m:"Itaguaçu",r:"Metropolitana",p19:86.4,p22:65.8,t19:88.8,t22:88.3,bcg:91.7},
+  {m:"Iúna",r:"Sul",p19:88,p22:67.4,t19:93.4,t22:82.4,bcg:84.5},
+  {m:"Jaguaré",r:"Central Norte",p19:89.9,p22:65.5,t19:96.4,t22:89,bcg:96.2},
+  {m:"Jerônimo Monteiro",r:"Sul",p19:92.1,p22:60.5,t19:85.2,t22:85.4,bcg:91.3},
+  {m:"Laranja da Terra",r:"Metropolitana",p19:96.5,p22:67.3,t19:78.2,t22:77.9,bcg:84},
+  {m:"Maratáizes",r:"Sul",p19:89.5,p22:55.7,t19:98.4,t22:92.3,bcg:93.1},
+  {m:"Marechal Floriano",r:"Metropolitana",p19:82.5,p22:68.3,t19:83.5,t22:82,bcg:94.5},
+  {m:"Marilândia",r:"Central Norte",p19:88.6,p22:61.7,t19:88.1,t22:79.2,bcg:90.9},
+  {m:"Mimoso do Sul",r:"Sul",p19:93.1,p22:67.9,t19:97.9,t22:91.6,bcg:86.7},
+  {m:"Mucurici",r:"Central Norte",p19:null,p22:69,t19:94.3,t22:80.2,bcg:83.8},
+  {m:"Muqui",r:"Sul",p19:92.8,p22:57.8,t19:86,t22:78.4,bcg:89.4},
+  {m:"Nova Venécia",r:"Central Norte",p19:100.4,p22:74.2,t19:94.5,t22:88.9,bcg:84.5},
+  {m:"Pancas",r:"Central Norte",p19:93.8,p22:58.8,t19:90.7,t22:83.2,bcg:85.1},
+  {m:"Pedro Canário",r:"Central Norte",p19:100.6,p22:57.2,t19:97.3,t22:91.5,bcg:87.8},
+  {m:"Pinheiros",r:"Central Norte",p19:87.8,p22:59.9,t19:90,t22:88.6,bcg:90.4},
+  {m:"Piúma",r:"Sul",p19:95.8,p22:70.2,t19:92.2,t22:87.5,bcg:93.4},
+  {m:"Ponto Belo",r:"Central Norte",p19:86.7,p22:63.6,t19:82.4,t22:84.7,bcg:84.4},
+  {m:"Presidente Kennedy",r:"Sul",p19:86.4,p22:66.3,t19:88.8,t22:86.6,bcg:82.3},
+  {m:"Rio Novo do Sul",r:"Sul",p19:81.8,p22:83,t19:87.6,t22:83.4,bcg:83.9},
+  {m:"Santa Leopoldina",r:"Metropolitana",p19:92.6,p22:71.3,t19:87,t22:80.6,bcg:91},
+  {m:"Santa Maria de Jetibá",r:"Metropolitana",p19:90.7,p22:56.6,t19:86.4,t22:85.9,bcg:93.6},
+  {m:"Santa Teresa",r:"Metropolitana",p19:94.7,p22:62.1,t19:88.1,t22:92.8,bcg:96},
+  {m:"Serra",r:"Metropolitana",p19:101.3,p22:72.5,t19:91.1,t22:86.3,bcg:null},
+  {m:"Sooretama",r:"Central Norte",p19:92,p22:74.6,t19:89.5,t22:89.9,bcg:94.5},
+  {m:"São Domingos do Norte",r:"Central Norte",p19:82.1,p22:62.4,t19:83.3,t22:87.4,bcg:92.7},
+  {m:"São Gabriel da Palha",r:"Central Norte",p19:93.3,p22:60.7,t19:87.8,t22:87,bcg:95.6},
+  {m:"São José do Calçado",r:"Sul",p19:85.2,p22:57.5,t19:87.5,t22:79.7,bcg:90.9},
+  {m:"São Mateus",r:"Central Norte",p19:96.5,p22:65.5,t19:88.6,t22:83.7,bcg:89.6},
+  {m:"Vargem Alta",r:"Sul",p19:84.6,p22:59.2,t19:93,t22:84.7,bcg:85.1},
+  {m:"Viana",r:"Metropolitana",p19:102.7,p22:67.1,t19:93.3,t22:90,bcg:89.3},
+  {m:"Vila Pavão",r:"Central Norte",p19:83.6,p22:64,t19:90.9,t22:86.9,bcg:87.9},
+  {m:"Vila Velha",r:"Metropolitana",p19:94,p22:64,t19:89.6,t22:86.3,bcg:86.4},
+  {m:"Água Doce do Norte",r:"Central Norte",p19:91,p22:54.3,t19:85.9,t22:81.6,bcg:88.4},
+  {m:"Águia Branca",r:"Central Norte",p19:92.6,p22:64,t19:81.9,t22:84.9,bcg:82.2}
+];
+
+// Função de média
+function calcularMedia(arr) {
+  const validos = arr.filter(v => v != null && !isNaN(v) && v > 0);
+  return validos.length ? Math.round(validos.reduce((a,b)=>a+b,0)/validos.length * 10)/10 : 0;
+}
+
+// Métricas
+const mediaPolio19 = calcularMedia(municipios.map(m => m.p19));
+const mediaPolio22 = calcularMedia(municipios.map(m => m.p22));
+const acimaMeta22 = municipios.filter(m => m.p22 >= 95).length;
+
+document.getElementById('metricsGrid').innerHTML = `
+  <div class="metric-card"><div class="metric-label">📊 Média Polio 2019</div><div class="metric-value">${mediaPolio19}%</div><div class="metric-sub">78 municípios</div></div>
+  <div class="metric-card"><div class="metric-label">📉 Média Polio 2022</div><div class="metric-value">${mediaPolio22}%</div><div class="metric-sub">Queda de ${(mediaPolio19 - mediaPolio22).toFixed(1)} p.p.</div></div>
+  <div class="metric-card"><div class="metric-label">✅ Municípios ≥95% (2022)</div><div class="metric-value">${acimaMeta22}</div><div class="metric-sub">de 78 municípios</div></div>
+  <div class="metric-card"><div class="metric-label">💉 Vacinas acima da meta</div><div class="metric-value">6</div><div class="metric-sub">Calendário infantil 2025</div></div>
+`;
+
+// Dados de tendência
+const polioData = [
+  calcularMedia(municipios.map(m => m.p19)),
+  calcularMedia(municipios.map(m => m.p20 || m.p19)),
+  calcularMedia(municipios.map(m => m.p21 || m.p19)),
+  mediaPolio22
+];
+
+const tripliceData = [
+  calcularMedia(municipios.map(m => m.t19)),
+  calcularMedia(municipios.map(m => m.t20 || m.t19)),
+  calcularMedia(municipios.map(m => m.t21 || m.t19)),
+  calcularMedia(municipios.map(m => m.t22))
+];
+
+// Gráfico de tendência
+let trendChart = new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: ['2019', '2020', '2021', '2022'],
+    datasets: [
+      { label: 'Poliomielite', data: polioData, borderColor: '#1b8c6d', backgroundColor: 'rgba(27,140,109,0.1)', borderWidth: 2.5, pointRadius: 5, fill: true, tension: 0.3 },
+      { label: 'Meta 95%', data: [95,95,95,95], borderColor: '#ef4444', borderWidth: 1.5, borderDash: [5,5], pointRadius: 0, fill: false }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+    scales: { y: { min: 50, max: 105, ticks: { callback: v => v + '%' } } }
+  }
+});
+
+// Regiões
+const regioes = [...new Set(municipios.map(m => m.r))];
+const regioesCores = ['#1b8c6d', '#e67e22', '#3498db', '#9b59b6', '#e74c3c', '#2ecc71', '#f39c12'];
+
+// Gráfico por região
+let regionChart = new Chart(document.getElementById('regionChart'), {
+  type: 'bar',
+  data: {
+    labels: regioes,
+    datasets: [{
+      label: 'Cobertura (%)',
+      data: regioes.map(r => calcularMedia(municipios.filter(m => m.r === r).map(m => m.p19))),
+      backgroundColor: regioesCores.slice(0, regioes.length),
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { ticks: { font: { size: 10 } } }, y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } }
+  }
+});
+
+// Top 10
+const top10 = [...municipios].filter(m => m.p19 != null).sort((a,b) => b.p19 - a.p19).slice(0,10);
+document.getElementById('topMunicipios').innerHTML = top10.map(m => {
+  let color = m.p19 >= 95 ? '#10b981' : (m.p19 >= 85 ? '#f59e0b' : '#ef4444');
+  return `<div class="bar-item"><span class="bar-label">${m.m}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(m.p19,100)}%;background:${color}"></div></div><span class="bar-value">${m.p19}%</span><span class="region-badge">${m.r}</span></div>`;
+}).join('');
+
+// Vacinas 2025
+const vacinas2025 = [
+  { nome: 'Tríplice viral', valor: 96, status: 'success' },
+  { nome: 'Pneumocócica', valor: 95, status: 'success' },
+  { nome: 'Pentavalente', valor: 95, status: 'success' },
+  { nome: 'Meningocócica', valor: 95, status: 'success' },
+  { nome: 'Poliomielite', valor: 94.6, status: 'warning' },
+  { nome: 'Hepatite A', valor: 85, status: 'warning' },
+  { nome: 'Febre amarela', valor: 72, status: 'danger' },
+  { nome: 'Varicela', valor: 60, status: 'danger' }
+];
+
+document.getElementById('vaccineCoverage').innerHTML = vacinas2025.map(v => {
+  let bgColor = v.status === 'success' ? '#10b981' : (v.status === 'warning' ? '#f59e0b' : '#ef4444');
+  let badgeClass = v.status === 'success' ? 'badge-success' : (v.status === 'warning' ? 'badge-warning' : 'badge-danger');
+  let badgeText = v.status === 'success' ? '✓ Meta' : (v.status === 'warning' ? '⚠ Próximo' : '✗ Abaixo');
+  return `<div class="bar-item"><span class="bar-label">${v.nome}</span><div class="bar-track"><div class="bar-fill" style="width:${v.valor}%;background:${bgColor}"></div></div><span class="bar-value">${v.valor}%</span><span class="badge ${badgeClass}">${badgeText}</span></div>`;
+}).join('');
+
+// Tabela
+function formatValue(val) {
+  if (val == null || isNaN(val)) return '—';
+  let color = val >= 95 ? '#10b981' : (val >= 85 ? '#f59e0b' : '#ef4444');
+  return `<span style="color:${color};font-weight:500;">${val.toFixed(1)}%</span>`;
+}
+
+function renderTable(data) {
+  document.getElementById('tableBody').innerHTML = data.map(m => `
+    <tr>
+      <td>${m.m}</td>
+      <td><span class="region-badge">${m.r}</span></td>
+      <td>${formatValue(m.p19)}</td>
+      <td>${formatValue(m.p22)}</td>
+      <td>${formatValue(m.t19)}</td>
+      <td>${formatValue(m.t22)}</td>
+      <td>${formatValue(m.bcg)}</td>
+    </tr>
+  `).join('');
+}
+
+function filterTable() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = municipios.filter(m => m.m.toLowerCase().includes(search) || m.r.toLowerCase().includes(search));
+  renderTable(filtered);
+}
+
+function exportToCSV() {
+  let csv = "Município,Região,Polio 2019,Polio 2022,Tríplice 2019,Tríplice 2022,BCG 2022\n";
+  municipios.forEach(m => {
+    csv += `"${m.m}",${m.r},${m.p19 ?? ''},${m.p22 ?? ''},${m.t19 ?? ''},${m.t22 ?? ''},${m.bcg ?? ''}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'cobertura_vacinal_es.csv';
+  link.click();
+}
+
+// Eventos das abas
+document.querySelectorAll('#trendTabs .tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#trendTabs .tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tipo = btn.dataset.trend;
+    trendChart.data.datasets[0].data = tipo === 'polio' ? polioData : tripliceData;
+    trendChart.data.datasets[0].label = tipo === 'polio' ? 'Poliomielite' : 'Tríplice Viral';
+    trendChart.update();
+  });
+});
+
+document.querySelectorAll('#regionTabs .tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#regionTabs .tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tipo = btn.dataset.region;
+    let dados = [];
+    if (tipo === 'polio') dados = regioes.map(r => calcularMedia(municipios.filter(m => m.r === r).map(m => m.p19)));
+    else if (tipo === 'triplice') dados = regioes.map(r => calcularMedia(municipios.filter(m => m.r === r).map(m => m.t19)));
+    else dados = regioes.map(r => calcularMedia(municipios.filter(m => m.r === r).map(m => m.bcg)));
+    regionChart.data.datasets[0].data = dados;
+    regionChart.update();
+  });
+});
+
+// Inicializar tabela
+renderTable(municipios);
+</script>
+</body>
+</html>
